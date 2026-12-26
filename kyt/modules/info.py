@@ -1,4 +1,33 @@
 from kyt import *
+
+_LAST={}
+async def _rp(event,msg,**kw):
+	ch=event.chat_id
+	try:
+		await event.delete()
+	except:
+		pass
+	try:
+		_m=_LAST.get(ch)
+		if _m:
+			await _m.delete()
+	except:
+		pass
+	try:
+		async for _x in bot.iter_messages(ch,limit=4):
+			if _x.out:
+				await _x.delete()
+	except:
+		pass
+	if 'buttons' not in kw or not kw.get('buttons'):
+		kw['buttons']=[[Button.inline("‹ Main Menu ›","menu")]]
+	r=await event.respond(msg,**kw)
+	try:
+		_LAST[event.chat_id]=r
+	except:
+		pass
+	return r
+
 #CEK VMESS
 @bot.on(events.CallbackQuery(data=b'info'))
 async def info_vps(event):
@@ -31,8 +60,8 @@ async def info_vps(event):
 		x = subprocess.check_output(cmd, shell=True, stderr=subprocess.STDOUT, universal_newlines=True)
 		print(x)
 		z = subprocess.check_output(cmd, shell=True).decode("utf-8")
-		await event.respond(f"""```{z}```
-**🤖@BYORKANISMM**
+		await _rp(event,f"""```{z}```
+**🤖@jagurcel_bot**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	sender = await event.get_sender()
 	a = valid(str(sender.id))

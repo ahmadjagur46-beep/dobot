@@ -1,12 +1,40 @@
 from kyt import *
 
+_LAST={}
+async def _rp(event,msg,**kw):
+	ch=event.chat_id
+	try:
+		await event.delete()
+	except:
+		pass
+	try:
+		_m=_LAST.get(ch)
+		if _m:
+			await _m.delete()
+	except:
+		pass
+	try:
+		async for _x in bot.iter_messages(ch,limit=4):
+			if _x.out:
+				await _x.delete()
+	except:
+		pass
+	if 'buttons' not in kw or not kw.get('buttons'):
+		kw['buttons']=[[Button.inline("‹ Main Menu ›","menu")]]
+	r=await event.respond(msg,**kw)
+	try:
+		_LAST[event.chat_id]=r
+	except:
+		pass
+	return r
+
+
 @bot.on(events.NewMessage(pattern=r"(?:.start|/start)$"))
 @bot.on(events.CallbackQuery(data=b'start'))
 async def start(event):
 	inline = [
-[Button.inline("PANEL CREATE ACCOUNT","menu")],
-[Button.url("TELEGRAM GROUP","https://t.me/configopok"),
-Button.url("ORDER SCRIPT","https://t.me/Rmblvpn1")]]
+[Button.inline("PANEL CREATE ACCOUNT","menu")]
+]
 	sender = await event.get_sender()
 	val = valid(str(sender.id))
 	if val == "false":
@@ -31,15 +59,16 @@ Button.url("ORDER SCRIPT","https://t.me/Rmblvpn1")]]
 		city = subprocess.check_output(citsy, shell=True).decode("ascii")
 
 		msg = f"""
-━━━━━━━━━━━━━━━━━━━━━━━ 
-**🔥 PREMIUM PANEL MENU 🔥**
-━━━━━━━━━━━━━━━━━━━━━━━ 
-🔱 **» OS     :** `{namaos.strip().replace('"','')}`
-🔱 **» CITY :** `{city.strip()}`
-🔱 **» DOMAIN :** `{DOMAIN}`
-🔱 **» IP VPS :** `{ipsaya.strip()}`
-🤖 **» @COK**
-━━━━━━━━━━━━━━━━━━━━━━━
+╔═════════════════════╗
+║  🔥 𝕁𝔸𝔾𝕌ℝ 𝕍ℙℕ ℙℝ𝕆 🔥  ║
+╚═════════════════════╝
+» 💻 𝕊𝕐𝕊𝕋𝔼𝕄 : {namaos.strip().replace('"','')}
+» 🌏 𝕃𝕆ℂ : {city.strip()} 🇸🇬
+» 🌐 𝔻𝕆𝕄𝔸𝕀ℕ : {DOMAIN}
+» 📶 𝕀ℙ : {ipsaya.strip()}
+───────────────────────
+ 💨 𝔽𝕌𝕃𝕃 𝕊ℙ𝔼𝔼𝔻 • ℕ𝕆 𝕃𝕀𝕄𝕀𝕋
+      🤖 » @jagurcel_bot
 """
 		x = await event.edit(msg,buttons=inline)
 		if not x:

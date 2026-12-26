@@ -1,5 +1,34 @@
 from kyt import *
 
+_LAST={}
+async def _rp(event,msg,**kw):
+	ch=event.chat_id
+	try:
+		await event.delete()
+	except:
+		pass
+	try:
+		_m=_LAST.get(ch)
+		if _m:
+			await _m.delete()
+	except:
+		pass
+	try:
+		async for _x in bot.iter_messages(ch,limit=4):
+			if _x.out:
+				await _x.delete()
+	except:
+		pass
+	if 'buttons' not in kw or not kw.get('buttons'):
+		kw['buttons']=[[Button.inline("‹ Main Menu ›","menu")]]
+	r=await event.respond(msg,**kw)
+	try:
+		_LAST[event.chat_id]=r
+	except:
+		pass
+	return r
+
+
 @bot.on(events.NewMessage(pattern=r"(?:.menu|/menu)$"))
 @bot.on(events.CallbackQuery(data=b'menu'))
 async def menu(event):
@@ -49,7 +78,7 @@ Button.inline(" SETTING ","setting")],
 **»✨ XRAY VMESS  :** `{vms.strip()}` __account__
 **»✨ XRAY VLESS  :** `{vls.strip()}` __account__
 **»✨ XRAY TROJAN  :** `{trj.strip()}` __account__
-**»🤖@COK**
+**»🤖@jagurcel_bot**
 ✧◇───────────────────◇✧ 
 """
 		x = await event.edit(msg,buttons=inline)

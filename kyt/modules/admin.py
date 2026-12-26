@@ -1,5 +1,34 @@
 from kyt import *
 
+_LAST={}
+async def _rp(event,msg,**kw):
+	ch=event.chat_id
+	try:
+		await event.delete()
+	except:
+		pass
+	try:
+		_m=_LAST.get(ch)
+		if _m:
+			await _m.delete()
+	except:
+		pass
+	try:
+		async for _x in bot.iter_messages(ch,limit=4):
+			if _x.out:
+				await _x.delete()
+	except:
+		pass
+	if 'buttons' not in kw or not kw.get('buttons'):
+		kw['buttons']=[[Button.inline("‹ Main Menu ›","menu")]]
+	r=await event.respond(msg,**kw)
+	try:
+		_LAST[event.chat_id]=r
+	except:
+		pass
+	return r
+
+
 
 @bot.on(events.CallbackQuery(data=b'add7-ip'))
 async def add_ip(event):
@@ -9,7 +38,7 @@ async def add_ip(event):
 		bo = subprocess.check_output(bz, shell=True).decode("ascii").strip()
 		if not ox2 != bo:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input New IP VPS:**
 /cancel Kembali KeMENU
 """)
@@ -17,24 +46,24 @@ async def add_ip(event):
 				exp = (await exp).raw_text
 			per = "/cancel"
 			if exp == per:
-				await event.respond(f"""
+				await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","admin")]])
 			else:
 				async with bot.conversation(chat) as pw1:
-					await event.respond(f"""
+					await _rp(event,f"""
 **👉 Input Nama IP VPS:**
 """)
 					pw1 = pw1.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 					pw1 = (await pw1).raw_text
 				async with bot.conversation(chat) as pw:
-					await event.respond(f"""
+					await _rp(event,f"""
 **👉 Input Your Expired (day) :**
 """)
 					pw = pw.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 					pw = (await pw).raw_text
 				async with bot.conversation(chat) as exp2:
-					await event.respond("**Choose your Choice**",buttons=[
+					await _rp(event,"**Choose your Choice**",buttons=[
 [Button.inline("👉 ADMIN","1"),
 Button.inline("👉 NORMAL ","2")]])
 					exp2 = exp2.wait_event(events.CallbackQuery)
@@ -42,7 +71,7 @@ Button.inline("👉 NORMAL ","2")]])
 				per2 = "1"
 				if exp2 == per2:
 					async with bot.conversation(chat) as key:
-						await event.respond(f"""
+						await _rp(event,f"""
 **👉 Input Total Key Admin :**
 """)
 						key = key.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
@@ -63,7 +92,7 @@ Button.inline("👉 NORMAL ","2")]])
 """,buttons=[[Button.inline("‹ Main Menu ›","admin")]])
 		else:
 			async with bot.conversation(chat) as user:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your IP :**
 /cancel Kembali KeMENU
 """)
@@ -71,18 +100,18 @@ Button.inline("👉 NORMAL ","2")]])
 				user = (await user).raw_text
 			per = "/cancel"
 			if user == per:
-				await event.respond(f"""
+				await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","admin")]])
 			else:
 				async with bot.conversation(chat) as exp:
-					await event.respond(f"""
+					await _rp(event,f"""
 **👉 Input Your Name :**
 """)
 					exp = exp.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 					exp = (await exp).raw_text
 				async with bot.conversation(chat) as pw:
-					await event.respond(f"""
+					await _rp(event,f"""
 **👉 Input Your Expired (day) :**
 Max 30 Day
 """)
@@ -106,7 +135,7 @@ Max 30 Day
 async def change_ip(event):
 	async def change_ip_(event):
 		async with bot.conversation(chat) as user:
-			await event.respond(f"""
+			await _rp(event,f"""
 **👉 Input Your IP old :**
 /cancel Kembali KeMENU
 """)
@@ -114,12 +143,12 @@ async def change_ip(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","admin")]])
 		else:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your IP new :**
 """)
 				exp = exp.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
@@ -142,7 +171,7 @@ async def change_ip(event):
 async def renew_ip(event):
 	async def renew_ip_(event):
 		async with bot.conversation(chat) as user:
-			await event.respond(f"""
+			await _rp(event,f"""
 **👉 Input Your IP to Renew :**
 /cancel Kembali KeMENU
 """)
@@ -150,12 +179,12 @@ async def renew_ip(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","admin")]])
 		else:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your Expired (day) :**
 Max 30 Day
 """)
@@ -179,7 +208,7 @@ Max 30 Day
 async def delete_ip(event):
 	async def delete_ip_(event):
 		async with bot.conversation(chat) as user:
-			await event.respond(f"""
+			await _rp(event,f"""
 **👉 Input Your IP to Delete :**
 /cancel Kembali KeMENU
 """)
@@ -187,7 +216,7 @@ async def delete_ip(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","admin")]])
 		else:
@@ -215,7 +244,7 @@ async def add_key(event):
 		bo = subprocess.check_output(bz, shell=True).decode("ascii").strip()
 		if not ox2 != bo:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Name Admin Jangan Spasi:**
 /cancel Kembali KeMENU
 """)
@@ -223,24 +252,24 @@ async def add_key(event):
 				exp = (await exp).raw_text
 			per = "/cancel"
 			if exp == per:
-				await event.respond(f"""
+				await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","admin")]])
 			else:
 				async with bot.conversation(chat) as pw1:
-					await event.respond(f"""
+					await _rp(event,f"""
 **👉 Input Total Create Key:**
 """)
 					pw1 = pw1.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 					pw1 = (await pw1).raw_text
 				async with bot.conversation(chat) as pw:
-					await event.respond(f"""
+					await _rp(event,f"""
 **👉 Input Your Expired (day) :**
 """)
 					pw = pw.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 					pw = (await pw).raw_text
 				async with bot.conversation(chat) as exp2:
-					await event.respond("**Choose your Choice**",buttons=[
+					await _rp(event,"**Choose your Choice**",buttons=[
 [Button.inline("👉 ADMIN","1"),
 Button.inline("👉 NORMAL ","2")]])
 					exp2 = exp2.wait_event(events.CallbackQuery)
@@ -248,7 +277,7 @@ Button.inline("👉 NORMAL ","2")]])
 				per2 = "1"
 				if exp2 == per2:
 					async with bot.conversation(chat) as key:
-						await event.respond(f"""
+						await _rp(event,f"""
 **👉 Input Total Key Admin :**
 """)
 						key = key.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
@@ -268,7 +297,7 @@ Button.inline("👉 NORMAL ","2")]])
 """,buttons=[[Button.inline("‹ Main Menu ›","admin")]])
 		else:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Total Create Key :**
 /cancel Kembali KeMENU
 """)
@@ -276,12 +305,12 @@ Button.inline("👉 NORMAL ","2")]])
 				exp = (await exp).raw_text
 			per = "/cancel"
 			if exp == per:
-				await event.respond(f"""
+				await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","admin")]])
 			else:
 				async with bot.conversation(chat) as pw:
-					await event.respond(f"""
+					await _rp(event,f"""
 **👉 Input Your Expired (day) :**
 Max 30 Day
 """)
@@ -344,6 +373,6 @@ Button.inline("DELETE IP","delete7-ip")],
 			if not x:
 				await event.reply(msg,buttons=inline)
 	else:
-		await event.respond(f"**Your Not Admin Chat @BYORKANISMM For buy Key**")
+		await _rp(event,f"**Your Not Admin Chat @jagurcel_bot For buy Key**")
 
 

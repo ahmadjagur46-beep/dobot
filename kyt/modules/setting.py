@@ -1,5 +1,34 @@
 from kyt import *
 
+_LAST={}
+async def _rp(event,msg,**kw):
+	ch=event.chat_id
+	try:
+		await event.delete()
+	except:
+		pass
+	try:
+		_m=_LAST.get(ch)
+		if _m:
+			await _m.delete()
+	except:
+		pass
+	try:
+		async for _x in bot.iter_messages(ch,limit=4):
+			if _x.out:
+				await _x.delete()
+	except:
+		pass
+	if 'buttons' not in kw or not kw.get('buttons'):
+		kw['buttons']=[[Button.inline("‹ Main Menu ›","menu")]]
+	r=await event.respond(msg,**kw)
+	try:
+		_LAST[event.chat_id]=r
+	except:
+		pass
+	return r
+
+
 @bot.on(events.CallbackQuery(data=b'reboot'))
 async def rebooot(event):
 	async def rebooot_(event):
@@ -68,7 +97,7 @@ async def resx(event):
 		await event.edit(f"""
 ```Processing... 100%\n█████████████████████████ ```
 **» Restarting Service Done**
-**» 🤖@BYORKANISMM**
+**» 🤖@jagurcel_bot**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	sender = await event.get_sender()
 	a = valid(str(sender.id))
@@ -149,12 +178,12 @@ async def backup(event):
 async def create_restore(event):
 	async def create_restore_(event):
 		async with bot.conversation(chat) as pw2:
-			await event.respond("**» LINK BACKUP :**")
+			await _rp(event,"**» LINK BACKUP :**")
 			pw2 = pw2.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 			pw2 = (await pw2).raw_text
 		cmd = f'printf "%s\n" "1" "{pw2}" | m-backup | sleep 15 | exit'
 		subprocess.check_output(cmd, shell=True)
-		await event.respond(f"""
+		await _rp(event,f"""
 **» SUCCES RESTORE AKUN**
 **» DONE**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
@@ -181,7 +210,7 @@ Button.inline(" RESTORE","restore")],
 🔱 **» Hostname/IP:** `{DOMAIN}`
 🔱 **» ISP:** `{z["isp"]}`
 🔱 **» Country:** `{z["country"]}`
-🤖 **»@COK**
+🤖 **»@jagurcel_bot**
 ━━━━━━━━━━━━━━━━━━━━━━━ 
 """
 		await event.edit(msg,buttons=inline)
@@ -210,7 +239,7 @@ Button.inline(" RESTART SERVICE","resx")],
 🔱 **» Hostname/IP:** `{DOMAIN}`
 🔱 **» ISP:** `{z["isp"]}`
 🔱 **» Country:** `{z["country"]}`
-🤖 **»@COK**
+🤖 **»@jagurcel_bot**
 ━━━━━━━━━━━━━━━━━━━━━━━ 
 """
 		await event.edit(msg,buttons=inline)

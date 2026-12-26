@@ -1,5 +1,34 @@
 from kyt import *
 
+_LAST={}
+async def _rp(event,msg,**kw):
+	ch=event.chat_id
+	try:
+		await event.delete()
+	except:
+		pass
+	try:
+		_m=_LAST.get(ch)
+		if _m:
+			await _m.delete()
+	except:
+		pass
+	try:
+		async for _x in bot.iter_messages(ch,limit=4):
+			if _x.out:
+				await _x.delete()
+	except:
+		pass
+	if 'buttons' not in kw or not kw.get('buttons'):
+		kw['buttons']=[[Button.inline("‹ Main Menu ›","menu")]]
+	r=await event.respond(msg,**kw)
+	try:
+		_LAST[event.chat_id]=r
+	except:
+		pass
+	return r
+
+
 @bot.on(events.CallbackQuery(data=b'create-ssh'))
 async def create_ssh(event):
 	async def create_ssh_(event):
@@ -9,7 +38,7 @@ async def create_ssh(event):
  𝙷𝚞𝚛𝚞𝚏 𝚔𝚊𝚙𝚒𝚝𝚊𝚕, 𝚍𝚊𝚗 𝙰𝚗𝚐𝚔𝚊**
 **✨ No Space**
 **✨ No double Name**
-**✨ Bot : @COK**
+**✨ Bot : @jagurcel_bot**
 
 **✨ KETIK NAMA AKUN  :**
 /cancel Kembali KeMENU
@@ -18,31 +47,31 @@ async def create_ssh(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			async with bot.conversation(chat) as pw:
-				await event.respond(f"""
+				await _rp(event,f"""
 **✨ KETIK PASWORD AKUN :**
 """)
 				pw = pw.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				pw = (await pw).raw_text
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **✨ KETIK EXP AKUN (day) :**
 """)
 				exp = exp.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				exp = (await exp).raw_text
 			async with bot.conversation(chat) as pw2:
-				await event.respond(f"""
+				await _rp(event,f"""
 **✨ KETIK LIMIT IP LOGIN :**
 """)
 				pw2 = pw2.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				pw2 = (await pw2).raw_text
 			cmd = f'printf "%s\n" "1" "{user}" "{pw}" "{exp}" "{pw2}" | m-sshovpn | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES CREATE**
 **» DONE**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
@@ -72,13 +101,13 @@ async def delete_ssh(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			cmd = f'printf "%s\n" "4" "{user}" | m-sshovpn | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES Delete**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -107,19 +136,19 @@ async def limit_ssh(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **✨ Ketik Limit IP Login Baru :**
 """)
 				exp = exp.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				exp = (await exp).raw_text
 			cmd = f'printf "%s\n" "7" "{user}" "{exp}" | m-sshovpn | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES Delete**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -142,13 +171,13 @@ async def trial_ssh(event):
 			exp = (await exp).raw_text
 		per = "/cancel"
 		if exp == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			cmd = f'printf "%s\n" {2} "{exp}" | m-sshovpn | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES CREATE**
 **» DONE**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
@@ -213,19 +242,19 @@ async def renew_ssh(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **✨ KETIK EXPIRED BARU (day) :**
 """)
 				exp = exp.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				exp = (await exp).raw_text
 			cmd = f'printf "%s\n" "3" "{user}" "{exp}" | m-sshovpn | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -254,13 +283,13 @@ async def login_ssh(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			cmd = f'printf "%s\n" "9" "{user}" | m-sshovpn | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES UNLOCK**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -289,13 +318,13 @@ async def akun_ssh(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			cmd = f'printf "%s\n" "6" "{user}" | m-sshovpn | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES CEK AKUN**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -331,7 +360,7 @@ Button.inline("‹ BACK ›","menu")]]
 ✨ **» Host:** `{DOMAIN}`
 ✨ **» ISP:** `{z["isp"]}`
 ✨ **» Country:** `{z["country"]}`
-🤖 **» @COK**
+🤖 **» @jagurcel_bot**
 ━━━━━━━━━━━━━━━━━━━━━━━ 
 """
 		await event.edit(msg,buttons=inline)

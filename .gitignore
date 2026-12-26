@@ -1,0 +1,5 @@
+*.session
+*.session-journal
+kyt/var.txt
+__pycache__/
+*.pyc

@@ -1,5 +1,34 @@
 from kyt import *
 
+_LAST={}
+async def _rp(event,msg,**kw):
+	ch=event.chat_id
+	try:
+		await event.delete()
+	except:
+		pass
+	try:
+		_m=_LAST.get(ch)
+		if _m:
+			await _m.delete()
+	except:
+		pass
+	try:
+		async for _x in bot.iter_messages(ch,limit=4):
+			if _x.out:
+				await _x.delete()
+	except:
+		pass
+	if 'buttons' not in kw or not kw.get('buttons'):
+		kw['buttons']=[[Button.inline("‹ Main Menu ›","menu")]]
+	r=await event.respond(msg,**kw)
+	try:
+		_LAST[event.chat_id]=r
+	except:
+		pass
+	return r
+
+
 #delete
 @bot.on(events.CallbackQuery(data=b'delete7-vless'))
 async def delete_vless(event):
@@ -19,13 +48,13 @@ async def delete_vless(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			cmd = f'printf "%s\n" "4" "{user}" | m-vless | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -55,19 +84,19 @@ async def renew_vless(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your New Expired (day) :**
 """)
 				exp = exp.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				exp = (await exp).raw_text
 			cmd = f'printf "%s\n" "3" "{user}" "{exp}" | m-vless | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -98,19 +127,19 @@ async def limit_vless(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your New Limit IP Login :**
 0 For Unlimited
 """)
 				exp = exp.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				exp = (await exp).raw_text
 			async with bot.conversation(chat) as pw:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your New Quota User :**
 0 For Unlimited
 """)
@@ -118,7 +147,7 @@ async def limit_vless(event):
 				pw = (await pw).raw_text
 			cmd = f'printf "%s\n" "7" "{user}" "{exp}" "{pw}" | m-vless | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES CHANGE**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -148,13 +177,13 @@ async def akun_vless(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			cmd = f'printf "%s\n" "6" "{user}" | m-vless | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES CEK AKUN**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -185,25 +214,25 @@ async def restore_vless(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your Expired (day) :**
 """)
 				exp = exp.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				exp = (await exp).raw_text
 			async with bot.conversation(chat) as pw:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your New Limit IP Login :**
 0 For Unlimited
 """)
 				pw = pw.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				pw = (await pw).raw_text
 			async with bot.conversation(chat) as pw2:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your New Quota User:**
 0 For Unlimited
 """)
@@ -211,7 +240,7 @@ async def restore_vless(event):
 				pw2 = (await pw2).raw_text
 			cmd = f'printf "%s\n" "11" "{user}" "{exp}" "{pw}" "{pw2}" | m-vless | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES CHANGE**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -242,13 +271,13 @@ async def loginip_vless(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			cmd = f'printf "%s\n" "9" "{user}" | m-vless | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES UNLOCK**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -278,13 +307,13 @@ async def logingb_vless(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			cmd = f'printf "%s\n" "10" "{user}" | m-vless | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES UNLOCK**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 	chat = event.chat_id
@@ -305,7 +334,7 @@ async def create_vless(event):
  𝙷𝚞𝚛𝚞𝚏 𝚔𝚊𝚙𝚒𝚝𝚊𝚕, 𝚍𝚊𝚗 𝙰𝚗𝚐𝚔𝚊**
 **✨ No Space**
 **✨ No double Name**
-**✨ Bot : @COK**
+**✨ Bot : @jagurcel_bot**
 
 **👉 Input Your UserName :**
 /cancel Kembali KeMENU
@@ -314,25 +343,25 @@ async def create_vless(event):
 			user = (await user).raw_text
 		per = "/cancel"
 		if user == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			async with bot.conversation(chat) as exp:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your Expired (day) :**
 """)
 				exp = exp.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				exp = (await exp).raw_text
 			async with bot.conversation(chat) as pw:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your Limit IP Login :**
 0 For Unlimited
 """)
 				pw = pw.wait_event(events.NewMessage(incoming=True, from_users=sender.id))
 				pw = (await pw).raw_text
 			async with bot.conversation(chat) as pw2:
-				await event.respond(f"""
+				await _rp(event,f"""
 **👉 Input Your Quota User :**
 0 For Unlimited
 """)
@@ -340,7 +369,7 @@ async def create_vless(event):
 				pw2 = (await pw2).raw_text
 			cmd = f'printf "%s\n" "1" "{user}" "{exp}" "{pw}" "{pw2}" | m-vless | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True)
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES CREATE**
 **» DONE**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
@@ -365,13 +394,13 @@ async def trial_vless(event):
 			exp = (await exp).raw_text
 		per = "/cancel"
 		if exp == per:
-			await event.respond(f"""
+			await _rp(event,f"""
 **» CANCEL**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
 		else:
 			cmd = f'printf "%s\n" {2} "{exp}" | m-vless | sleep 2 | exit'
 			subprocess.check_output(cmd, shell=True).decode("utf-8")
-			await event.respond(f"""
+			await _rp(event,f"""
 **» SUCCES CREATE**
 **» DONE**
 """,buttons=[[Button.inline("‹ Main Menu ›","menu")]])
@@ -459,7 +488,7 @@ Button.inline(" Akun ","akun7-vless")],
 ✨ **» Host:** `{DOMAIN}`
 ✨ **» ISP:** `{z["isp"]}`
 ✨ **» Country:** `{z["country"]}`
-🤖 **» @COK**
+🤖 **» @jagurcel_bot**
 ━━━━━━━━━━━━━━━━━━━━━━━ 
 """
 		await event.edit(msg,buttons=inline)
